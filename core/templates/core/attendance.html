@@ -1,0 +1,49 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Attendance - SMS{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 class="card-title">Mark Attendance</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-success">Save</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2 class="card-title">Recent Attendance</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for att in attendances %}
+                <tr>
+                    <td>{{ att.student.full_name }}</td>
+                    <td>{{ att.course.code }}</td>
+                    <td>{{ att.date }}</td>
+                    <td>
+                        <span class="badge badge-{% if att.status == 'present' %}success{% elif att.status == 'absent' %}danger{% else %}warning{% endif %}">
+                            {{ att.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

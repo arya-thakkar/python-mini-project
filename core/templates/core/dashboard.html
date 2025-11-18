@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard - SMS{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem; font-size: 2rem;">Dashboard</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value">{{ total_students }}</div>
+    </div>
+    <div class="stat-card" style="border-left-color: #10b981;">
+        <div class="stat-label">Total Courses</div>
+        <div class="stat-value">{{ total_courses }}</div>
+    </div>
+    <div class="stat-card" style="border-left-color: #f59e0b;">
+        <div class="stat-label">Departments</div>
+        <div class="stat-value">{{ total_departments }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Recent Students</h2>
+        <a href="{% url 'student_create' %}" class="btn btn-primary">Add Student</a>
+    </div>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in recent_students %}
+                <tr>
+                    <td>{{ student.student_id }}</td>
+                    <td>{{ student.full_name }}</td>
+                    <td>{{ student.email }}</td>
+                    <td>{{ student.department.code|default:"N/A" }}</td>
+                    <td>
+                        <span class="badge badge-{% if student.status == 'active' %}success{% else %}warning{% endif %}">
+                            {{ student.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'student_detail' student.pk %}" class="btn btn-sm btn-secondary">View</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--secondary);">No students found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

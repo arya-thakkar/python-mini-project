@@ -1,0 +1,71 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Students - SMS{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">Students</h1>
+        <a href="{% url 'student_create' %}" class="btn btn-primary">Add Student</a>
+    </div>
+
+    <form method="get" class="search-bar">
+        <input type="text" name="q" placeholder="Search students..." value="{{ query }}">
+        <select name="department">
+            <option value="">All Departments</option>
+            {% for dept in departments %}
+            <option value="{{ dept.id }}">{{ dept.name }}</option>
+            {% endfor %}
+        </select>
+        <select name="status">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="graduated">Graduated</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>GPA</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ student.student_id }}</td>
+                    <td>{{ student.full_name }}</td>
+                    <td>{{ student.email }}</td>
+                    <td>{{ student.phone }}</td>
+                    <td>{{ student.department.code|default:"N/A" }}</td>
+                    <td>
+                        <span class="badge badge-{% if student.status == 'active' %}success{% elif student.status == 'graduated' %}info{% else %}warning{% endif %}">
+                            {{ student.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ student.gpa }}</td>
+                    <td>
+                        <a href="{% url 'student_detail' student.pk %}" class="btn btn-sm btn-secondary">View</a>
+                        <a href="{% url 'student_update' student.pk %}" class="btn btn-sm btn-primary">Edit</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; color: var(--secondary);">No students found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

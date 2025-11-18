@@ -1,0 +1,96 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ student.full_name }} - SMS{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="profile-header">
+        {% if student.photo %}
+        <img src="{{ student.photo.url }}" alt="{{ student.full_name }}" class="profile-img">
+        {% else %}
+        <div class="profile-img" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; font-weight: bold;">
+            {{ student.first_name.0 }}{{ student.last_name.0 }}
+        </div>
+        {% endif %}
+        <div class="profile-info">
+            <h2>{{ student.full_name }}</h2>
+            <p><strong>ID:</strong> {{ student.student_id }}</p>
+            <p><strong>Email:</strong> {{ student.email }}</p>
+            <p><strong>Phone:</strong> {{ student.phone }}</p>
+            <p><strong>Department:</strong> {{ student.department.name|default:"Not Assigned" }}</p>
+            <p><strong>GPA:</strong> {{ student.gpa }}</p>
+            <p><strong>Status:</strong> 
+                <span class="badge badge-{% if student.status == 'active' %}success{% else %}warning{% endif %}">
+                    {{ student.get_status_display }}
+                </span>
+            </p>
+            <div style="margin-top: 1rem;">
+                <a href="{% url 'student_update' student.pk %}" class="btn btn-primary">Edit</a>
+                <a href="{% url 'student_delete' student.pk %}" class="btn btn-danger">Delete</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="card-title">Enrolled Courses</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Course Code</th>
+                    <th>Course Name</th>
+                    <th>Semester</th>
+                    <th>Year</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enrollment in enrollments %}
+                <tr>
+                    <td>{{ enrollment.course.code }}</td>
+                    <td>{{ enrollment.course.name }}</td>
+                    <td>{{ enrollment.get_semester_display }}</td>
+                    <td>{{ enrollment.year }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: var(--secondary);">No enrollments found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h2 class="card-title">Grades</h2>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Course</th>
+                    <th>Grade</th>
+                    <th>Grade Point</th>
+                    <th>Semester</th>
+                    <th>Year</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for grade in grades %}
+                <tr>
+                    <td>{{ grade.course.code }}</td>
+                    <td><span class="badge badge-info">{{ grade.grade }}</span></td>
+                    <td>{{ grade.grade_point }}</td>
+                    <td>{{ grade.semester }}</td>
+                    <td>{{ grade.year }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--secondary);">No grades found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
